@@ -30,7 +30,7 @@ async function main() {
   const prov = provider(), wallet = new ethers.Wallet(readFileSync(keyFile.replace(/^~/, homedir()), "utf8").trim(), prov);
   const file = join(homedir(), `.tokyo-paycheck-${wallet.address.slice(2, 10)}-${to.slice(2, 10)}-${bill}.json`);
   const state = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}, save = () => writeFileSync(file, JSON.stringify(state), { mode: 0o600 });
-  const usdgC = new ethers.Contract(TOKENS.USDG, ERC20, wallet), amznC = new ethers.Contract(TOKENS.AMZN, ERC20, prov);
+  const usdgC = new ethers.Contract(TOKENS.USDG, [...ERC20, "function transfer(address,uint256) returns (bool)"], wallet), amznC = new ethers.Contract(TOKENS.AMZN, ERC20, prov);
   const usdg = await usdgC.balanceOf(wallet.address), amzn = await amznC.balanceOf(wallet.address);
   console.log(`wallet ${wallet.address}\nholds ${ethers.formatUnits(amzn, 18)} AMZN and ${ethers.formatUnits(usdg, 6)} USDG\nbill ${amount} USDG to ${to}`);
   const step = nextStep({ usdg, amzn, bill, paid: state.paid, offeredAt: state.offeredAt, now: Math.floor(Date.now() / 1000) });
